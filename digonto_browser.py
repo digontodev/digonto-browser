@@ -24,45 +24,42 @@ from browserkit import adblock, extensions, pages, store, urls
 
 APP_NAME = "Digonto Browser"
 SLUG = "digonto-browser"
-INK, SUB, LINE, BG, PINK, AMBER = "#1B1040", "#6E6475", "#E4DCEE", "#F6F2FA", "#FF6F8E", "#FFB05A"
-PRIVATE_BG = "#2A1846"
+INK, SUB, LINE, BG, PINK, AMBER = "#F3EAF7", "#C9B6DA", "#3B2F6B", "#1D1548", "#FF6F8E", "#FFB05A"
+PRIVATE_BG = "#120B28"
+SOLID, FIELD = "#15102F", "#100B26"
 
+# the new Digonto look: glass frame (title bar, tabs, tool bar, side panels), the web page itself solid
 QSS = f"""
-QMainWindow{{background:{BG};}}
-QWidget#chrome{{background:#EDE6F4;}}
-QWidget#chrome[private="true"]{{background:{PRIVATE_BG};}}
+QMainWindow{{background:transparent;}}
+QWidget#chrome{{background:transparent;}}
+QWidget#chrome[private="true"]{{background:rgba(0,0,0,0.22);}}
 QTabBar{{background:transparent;}}
-QTabBar::tab{{background:transparent; color:{INK}; padding:7px 10px; margin:6px 2px 0 2px; min-width:60px; max-width:220px;
-             border-top-left-radius:9px; border-top-right-radius:9px;}}
-QTabBar::tab:hover{{background:#E2D8EE;}}
-QTabBar::tab:selected{{background:white;}}
-QWidget#chrome[private="true"] QTabBar::tab{{color:#EDE6F4;}}
-QWidget#chrome[private="true"] QTabBar::tab:hover{{background:#3A2660;}}
-QWidget#chrome[private="true"] QTabBar::tab:selected{{background:#4A3275; color:white;}}
-QWidget#toolbar{{background:white; border-bottom:1px solid {LINE};}}
-QWidget#toolbar[private="true"]{{background:#4A3275; border-bottom:1px solid #2A1846;}}
-QToolButton#nav{{border:0; border-radius:16px; padding:5px;}}
-QToolButton#nav:hover{{background:#EDE6F4;}}
+QTabBar::tab{{background:transparent; color:{SUB}; padding:6px 10px; margin:8px 4px 0 0; min-width:60px; max-width:220px;
+             border:1px solid rgba(255,255,255,0.20); border-bottom:0; border-top-left-radius:8px; border-top-right-radius:8px;}}
+QTabBar::tab:hover{{background:rgba(255,255,255,0.05);}}
+QTabBar::tab:selected{{background:rgba(255,255,255,0.09); color:{INK}; border-color:rgba(255,255,255,0.26);}}
+QWidget#toolbar{{background:rgba(255,255,255,0.09); border-bottom:1px solid rgba(255,255,255,0.08);}}
+QWidget#toolbar[private="true"]{{background:rgba(255,255,255,0.06);}}
+QToolButton#newtab{{border:1px solid rgba(255,255,255,0.20); border-bottom:0; border-top-left-radius:8px; border-top-right-radius:8px;
+             min-width:34px; max-width:34px; min-height:31px; max-height:31px; padding:0; background:transparent;}}
+QToolButton#newtab:hover{{background:rgba(255,255,255,0.05);}}
+QToolButton#nav{{border:1px solid transparent; border-radius:8px; padding:5px;}}
+QToolButton#nav:hover{{background:rgba(255,255,255,0.10);}}
 QToolButton#nav:disabled{{opacity:.4;}}
-QLineEdit#url{{background:#F3EEF8; border:1px solid transparent; border-radius:17px; padding:6px 14px; font-size:14px; color:{INK};
-              selection-background-color:#FBDCE5; selection-color:{INK};}}
-QLineEdit#url:focus{{background:white; border:1px solid {PINK};}}
-QWidget#bbar{{background:white; border-bottom:1px solid {LINE};}}
+QLineEdit#url{{background:{FIELD}; border:1px solid {LINE}; border-radius:17px; padding:6px 14px; font-size:14px; color:{INK};
+              selection-background-color:#C2395C; selection-color:white;}}
+QLineEdit#url:focus{{border:1px solid {AMBER};}}
+QWidget#bbar{{background:rgba(255,255,255,0.09); border-bottom:1px solid rgba(255,255,255,0.08);}}
 QToolButton#bm{{border:0; border-radius:6px; padding:3px 8px; color:{INK}; font-size:12px;}}
-QToolButton#bm:hover{{background:#EDE6F4;}}
-QWidget#panel{{background:white; border-right:1px solid {LINE};}}
-QListWidget{{border:0; background:white; color:{INK};}}
-QListWidget::item{{padding:6px 4px; border-bottom:1px solid #F1ECF6;}}
-QListWidget::item:selected{{background:#FBDCE5; color:{INK};}}
-QWidget#infobar{{background:#FFF4E5; border-bottom:1px solid #F3D9B1;}}
-QWidget#findbar{{background:white; border-top:1px solid {LINE};}}
-QLabel#status{{background:rgba(255,255,255,.96); border:1px solid {LINE}; border-radius:6px; padding:2px 8px; color:{SUB}; font-size:12px;}}
-QPushButton{{background:white; border:1px solid #D0C4E1; border-radius:6px; padding:5px 12px; color:{INK};}}
-QPushButton:hover{{background:#EDE6F4;}}
-QPushButton#primary{{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {PINK},stop:1 {AMBER}); color:#2A1241; border-color:{PINK}; font-weight:600;}}
-QLineEdit,QComboBox{{background:white; border:1px solid #D0C4E1; border-radius:6px; padding:5px; color:{INK};}}
-QMenu{{background:white; color:{INK}; border:1px solid {LINE};}} QMenu::item{{padding:6px 22px;}} QMenu::item:selected{{background:#FBDCE5;}}
-QMenu::separator{{height:1px; background:{LINE}; margin:4px 8px;}}
+QToolButton#bm:hover{{background:rgba(255,255,255,0.10);}}
+QWidget#panel{{background:transparent; border-right:1px solid rgba(255,255,255,0.10);}}
+QWidget#panel QListWidget{{border:0; background:transparent; color:{INK};}}
+QListWidget::item{{padding:6px 4px; border-bottom:1px solid rgba(255,255,255,0.06);}}
+QListWidget::item:selected{{background:rgba(255,179,71,0.18); color:#FFD08A;}}
+QWidget#infobar{{background:#3A2A1F; border-bottom:1px solid rgba(255,179,71,0.4);}}
+QWidget#findbar{{background:rgba(255,255,255,0.09); border-top:1px solid rgba(255,255,255,0.08);}}
+QLabel#status{{background:#241A4A; border:1px solid rgba(255,255,255,0.14); border-radius:6px; padding:2px 8px; color:{SUB}; font-size:12px;}}
+QPushButton#primary{{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {PINK},stop:1 {AMBER}); color:#2A1241; border-color:{PINK}; font-weight:700;}}
 """
 
 PERMISSION_TEXT = {
@@ -910,8 +907,8 @@ class UrlBar(QLineEdit):
         self.comp.setCompletionMode(QCompleter.UnfilteredPopupCompletion)
         self.comp.setCompletionRole(Qt.UserRole)
         self.comp.setMaxVisibleItems(9)
-        self.comp.popup().setStyleSheet(f"QListView{{background:white; color:{INK}; border:1px solid {LINE}; padding:4px;}}"
-                                        f"QListView::item{{padding:6px;}} QListView::item:selected{{background:#FBDCE5; color:{INK};}}")
+        self.comp.popup().setStyleSheet(f"QListView{{background:#241A4A; color:{INK}; border:1px solid rgba(255,255,255,0.14); padding:4px;}}"
+                                        f"QListView::item{{padding:6px;}} QListView::item:selected{{background:rgba(255,179,71,0.18); color:#FFD08A;}}")
         self.setCompleter(self.comp)
         self.comp.activated[str].connect(lambda u: win.navigate(u))
         self.textEdited.connect(self.suggest)
@@ -1078,12 +1075,13 @@ class Main(QMainWindow):
         self.chrome.setAttribute(Qt.WA_StyledBackground, True)
         ch = QHBoxLayout(self.chrome)
         ch.setContentsMargins(8, 0, 8, 0)
-        ch.setSpacing(4)
+        ch.setSpacing(0)                             # the + right after the last tab
         if private:
             tag = QLabel("  Private  ")
             tag.setStyleSheet(f"color:white; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {PINK},stop:1 {AMBER});"
                               "border-radius:9px; font-weight:700; font-size:11px; padding:2px 4px;")
             ch.addWidget(tag)
+            ch.addSpacing(8)
         self.tabs = QTabBar()
         self.tabs.setDocumentMode(True)
         self.tabs.setTabsClosable(False)              # own small close buttons (close_button)
@@ -1099,8 +1097,10 @@ class Main(QMainWindow):
         self.tabs.customContextMenuRequested.connect(self.tab_menu)
         self.tabs.installEventFilter(self)
         ch.addWidget(self.tabs, 0)
-        plus = nav_button("plus", "New tab (Ctrl+T)", lambda: self.add_tab(urls.NEWTAB), "#EDE6F4" if private else INK)
-        ch.addWidget(plus)
+        plus = nav_button("plus", "New tab (Ctrl+T)", lambda: self.add_tab(urls.NEWTAB), "#A897C0")
+        plus.setObjectName("newtab")                 # a tab of its own, like in Digonto SSH
+        plus.setIconSize(QSize(14, 14))
+        ch.addWidget(plus, 0, Qt.AlignBottom)
         ch.addStretch(1)
         col.addWidget(self.chrome)
 
@@ -1162,11 +1162,14 @@ class Main(QMainWindow):
         col.addWidget(self.find)
         outer.addLayout(col, 1)
         self.setCentralWidget(root)
+        self.frame = ui._dg_frame.Frame(self, APP_NAME, ui.app_icon(HERE, SLUG)) if ui._dg_frame else None
+        if self.frame is not None and private:
+            self.frame.set_subtitle("·  Private window")
         self._menu_keys = set()
         if sys.platform == "darwin":
             self.build_mac_menu()
         self._toast = QLabel(self)
-        self._toast.setStyleSheet(f"background:{INK}; color:white; border-radius:14px; padding:7px 16px; font-size:13px;")
+        self._toast.setStyleSheet(f"background:#241A4A; border:1px solid rgba(255,255,255,0.16); color:white; border-radius:14px; padding:7px 16px; font-size:13px;")
         self._toast.hide()
         self._toast_timer = QTimer(self, singleShot=True, interval=3200, timeout=self._toast.hide)
         self.fill_ext_buttons()
@@ -1386,6 +1389,8 @@ class Main(QMainWindow):
         if not t or t.startswith("digonto://"):
             t = "New tab"
         self.setWindowTitle(f"{t} – {APP_NAME}" + (" (private)" if self.private else ""))
+        if getattr(self, "frame", None) is not None:
+            self.frame.set_subtitle(("·  Private  ·  " if self.private else "·  ") + (t if len(t) < 70 else t[:68] + "…"))
 
     # ---- bookmarks
     def toggle_bookmark(self):
@@ -1498,7 +1503,7 @@ class Main(QMainWindow):
     def fullscreen_request(self, req):
         req.accept()
         on = req.toggleOn()
-        for w in (self.rail, self.chrome, self.toolbar):
+        for w in (self.rail, self.chrome, self.toolbar) + ((self.frame.titlebar,) if self.frame else ()):
             w.setVisible(not on)
         self.bbar.setVisible(not on and bool(SETTINGS["show_bookmarks_bar"]) and any(not b.get("folder") for b in BOOKMARKS.items))
         if on:
@@ -1514,7 +1519,7 @@ class Main(QMainWindow):
             v = self.view()
             if v:
                 v.triggerPageAction(QWebEnginePage.WebAction.ExitFullScreen)
-            for w in (self.rail, self.chrome, self.toolbar):
+            for w in (self.rail, self.chrome, self.toolbar) + ((self.frame.titlebar,) if self.frame else ()):
                 w.show()
             self.fill_bbar()
             self.showNormal()
@@ -1589,8 +1594,18 @@ class Main(QMainWindow):
         m.addSeparator()
         m.addAction("Extensions", lambda: self.open_page("extensions"))
         m.addAction("Settings", self.open_settings)
+        if sys.platform.startswith("linux"):
+            g = m.addAction("Use the graphics card")
+            g.setCheckable(True)
+            g.setChecked(not gpu_safe())
+            g.setToolTip("Off: pages are drawn without the graphics card (slower, but works with every driver)")
+            g.toggled.connect(self.toggle_gpu)
         m.addAction(f"About {APP_NAME}", self.about)
         return m
+
+    def toggle_gpu(self, on):
+        set_gpu_safe(not on)
+        QMessageBox.information(self, APP_NAME, "This takes effect the next time Digonto Browser starts.")
 
     def about(self):
         ui.about_dialog(self, APP_NAME,
@@ -1699,7 +1714,7 @@ class Main(QMainWindow):
         v = QWebEngineView(pop)
         v.setPage(QWebEnginePage(self.profile, v))
         lay.addWidget(v)
-        pop.setStyleSheet(f"QWidget{{background:white; border:1px solid {LINE};}}")
+        pop.setStyleSheet("QWidget{background:#241A4A; border:1px solid rgba(255,255,255,0.14);}")
         pop.resize(380, 480)
 
         def fit(sz):
@@ -2073,9 +2088,45 @@ def rosetta():
     return False
 
 
+def gpu_file():
+    return os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "digonto", "browser.json")
+
+
+def gpu_safe():
+    """True when the web engine crashed at start with the graphics card (set by the launcher's safety net,
+    or by the menu); it is tried again with the graphics card after every update of the browser"""
+    import json
+    try:
+        with open(gpu_file(), encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return False
+    if d.get("safe_gpu") and d.get("version") is None:
+        # just set by the launcher's safety net: from now on for this version (tried again after an update)
+        try:
+            set_gpu_safe(True)
+        except OSError:
+            pass
+        return True
+    return bool(d.get("safe_gpu")) and d.get("version") == VERSION
+
+
+def set_gpu_safe(on):
+    import json
+    p = gpu_file()
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump({"safe_gpu": bool(on), "version": VERSION}, f)
+
+
 def engine_flags():
     """Chromium switches set before the engine starts"""
     flags = os.environ.get("QTWEBENGINE_CHROMIUM_FLAGS", "").split()
+    if sys.platform.startswith("linux") and gpu_safe():
+        # this computer's graphics driver crashed the engine at start: draw without the graphics card
+        for f in ("--disable-gpu", "--disable-vulkan"):
+            if f not in flags:
+                flags.append(f)
     if sys.platform == "darwin":
         # on macOS Qt's hardware video path shows a black picture (sound plays) - on Apple chip and through Rosetta 2.
         # Tested on an M3: these two switches bring the picture back; the rest of the page stays GPU-accelerated.

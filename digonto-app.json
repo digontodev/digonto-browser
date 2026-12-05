@@ -1,12 +1,13 @@
 {
   "slug": "digonto-browser",
   "name": "Digonto Browser",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "comment": "Web browser on Chromium with tabs, bookmarks, private windows and Chrome extensions and a built-in ad blocker",
   "entry": "digonto_browser.py",
   "files": [
     "digonto_browser.py",
     "digonto_ui.py",
+    "digonto_frame.py",
     "browserkit",
     "assets",
     "requirements.txt",

@@ -42,7 +42,7 @@ def _host(url):
 
 
 NEWTAB_CSS = """
-:root{--ink:#1B1040;--sub:#6E6475;--line:#E4DCEE;--bg:#F6F2FA;--pink:#FF6F8E;--amber:#FFB05A;}
+:root{--ink:#F3EAF7;--sub:#C9B6DA;--line:#3B2F6B;--bg:#15102F;--card:#1D1548;--pink:#FF6F8E;--amber:#FFB05A;color-scheme:dark}
 *{box-sizing:border-box} html,body{margin:0;height:100%}
 body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);
      display:flex;flex-direction:column;align-items:center}
@@ -51,16 +51,16 @@ body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Ar
 h1{font-weight:700;font-size:28px;margin:18px 0 4px;letter-spacing:.2px}
 h1 span{background:linear-gradient(90deg,var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--sub);font-size:14px;margin-bottom:26px}
-form{width:100%;display:flex;background:#fff;border:1px solid var(--line);border-radius:28px;padding:6px 6px 6px 20px;
+form{width:100%;display:flex;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px 6px 6px 20px;
      box-shadow:0 4px 18px rgba(27,16,64,.06)}
-form:focus-within{border-color:var(--pink);box-shadow:0 4px 22px rgba(255,111,142,.22)}
+form:focus-within{border-color:var(--amber);box-shadow:0 4px 22px rgba(255,179,71,.18)}
 input{flex:1;border:0;outline:0;font-size:17px;background:transparent;color:var(--ink)}
 button{border:0;border-radius:22px;padding:10px 22px;font-size:15px;font-weight:600;color:#2A1241;cursor:pointer;
        background:linear-gradient(90deg,var(--pink),var(--amber))}
 .engine{color:var(--sub);font-size:12px;margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;width:100%;margin-top:40px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:16px;text-decoration:none;color:var(--ink);
-      background:#fff;border:1px solid var(--line);transition:transform .12s,box-shadow .12s}
+      background:var(--card);border:1px solid var(--line);transition:transform .12s,box-shadow .12s}
 .tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(27,16,64,.10)}
 .tile img{width:32px;height:32px;border-radius:8px}
 .tile .t{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -116,7 +116,7 @@ document.getElementById('f').addEventListener('submit', e => {{
 
 
 SETTINGS_CSS = """
-:root{--ink:#1B1040;--sub:#6E6475;--line:#E4DCEE;--bg:#F6F2FA;--card:#fff;--pink:#FF6F8E;--amber:#FFB05A;}
+:root{--ink:#F3EAF7;--sub:#C9B6DA;--line:#3B2F6B;--bg:#15102F;--card:#1D1548;--pink:#FF6F8E;--amber:#FFB05A;color-scheme:dark}
 *{box-sizing:border-box} html,body{margin:0}
 body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink)}
 .wrap{max-width:760px;margin:0 auto;padding:34px 22px 60px}
@@ -132,18 +132,18 @@ h2{font-size:15px;margin:16px 0 4px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
 .row .t{font-size:14px} .row .d{font-size:12px;color:var(--sub);margin-top:2px}
-select,input[type=text]{font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid #D0C4E1;background:var(--card);color:var(--ink);min-width:220px}
-button{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid #D0C4E1;background:var(--card);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--pink)}
+select,input[type=text]{font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#100B26;color:var(--ink);min-width:220px}
+button{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:rgba(255,255,255,.08)}
 button.primary{border:0;color:#2A1241;font-weight:600;background:linear-gradient(90deg,var(--pink),var(--amber))}
 .switch{position:relative;width:42px;height:24px;flex:none}
 .switch input{opacity:0;width:0;height:0}
-.switch span{position:absolute;inset:0;border-radius:12px;background:#D8CFE4;transition:.15s;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:12px;background:#4A3D66;transition:.15s;cursor:pointer}
 .switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.15s}
 .switch input:checked+span{background:linear-gradient(90deg,var(--pink),var(--amber))}
 .switch input:checked+span:before{transform:translateX(18px)}
 .checks{display:flex;flex-direction:column;gap:8px;padding:6px 0 4px;font-size:14px}
-.saved{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1B1040;color:#fff;padding:8px 16px;border-radius:18px;
+.saved{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#241A4A;border:1px solid rgba(255,255,255,.16);color:#fff;padding:8px 16px;border-radius:18px;
        font-size:13px;opacity:0;transition:.2s;pointer-events:none}
 .saved.on{opacity:1}
 .folder{display:flex;gap:8px;align-items:center}
@@ -271,14 +271,14 @@ def extensions_html(info):
      background:linear-gradient(135deg,#5A2A86,var(--pink));color:#fff;font-size:22px}}
 img.ic{{background:transparent}}
 .card .body{{flex:1;min-width:0}} .card h3{{margin:0 0 3px;font-size:15px}} .ver{{font-size:11px;color:var(--sub);font-weight:400}}
-.badge{{font-size:11px;padding:2px 8px;border-radius:10px;background:#EDE6F4;color:#5A2A86;margin-left:6px;font-weight:600}}
+.badge{{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(255,179,71,.16);color:#FFD08A;margin-left:6px;font-weight:600}}
 .stat{{font-size:22px;font-weight:700}} .stats{{display:flex;gap:28px;margin-top:10px}}
-.st{{font-size:12px;margin-top:6px}} .ok{{color:#15803D;font-weight:600}} .bad{{color:#B91C1C}} .off{{color:var(--sub)}}
+.st{{font-size:12px;margin-top:6px}} .ok{{color:#3CC82D;font-weight:600}} .bad{{color:#FF8FA3}} .off{{color:var(--sub)}}
 .st a{{color:var(--sub)}}
 .install{{display:flex;gap:8px;padding:14px 0 6px}} .install input{{flex:1;min-width:0}}
 .btns{{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 14px}}
 .note{{font-size:12px;color:var(--sub);margin:-8px 4px 18px}}
-.warn{{background:#FFF4E5;border:1px solid #F3D9B1;color:#7C4A03;border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:13px}}
+.warn{{background:#3A2A1F;border:1px solid rgba(255,179,71,.4);color:#FFD08A;border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:13px}}
 .warn button{{margin-left:8px}}
 </style></head><body><div class="wrap">
 <header><img src="{_logo_uri()}" alt=""><h1>Extensions <span>· Digonto Browser</span></h1></header>
