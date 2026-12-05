@@ -282,10 +282,21 @@ QGroupBox {{ background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,
 QGroupBox::title {{ subcontrol-origin: margin; left: 12px; padding: 0 6px; color: {AMBER_LIGHT}; }}
 QTabWidget::pane {{ border: 0; background: transparent; }}
 QTabBar {{ background: transparent; }}
-QTabBar::tab {{ background: transparent; color: {MUTED}; padding: 8px 14px; margin-right: 2px;
+QTabBar::tab {{ background: transparent; color: {MUTED}; padding: 6px 12px; margin-right: 4px;
+               border: 1px solid rgba(255,255,255,0.20); border-bottom: 0;
                border-top-left-radius: 8px; border-top-right-radius: 8px; }}
-QTabBar::tab:selected {{ background: rgba(255,255,255,0.10); color: {TEXT}; }}
+QTabBar::tab:selected {{ background: {SOLID}; color: {TEXT}; border-color: rgba(255,255,255,0.26); }}
 QTabBar::tab:hover:!selected {{ background: rgba(255,255,255,0.05); }}
+QTabBar::tab:bottom {{ border: 1px solid rgba(255,255,255,0.20); border-top: 0; border-radius: 0;
+               border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }}
+QPushButton#dgNewTab, QToolButton#dgNewTab {{ padding: 0; background: transparent; min-width: 34px; max-width: 34px;
+               min-height: 32px; max-height: 32px; border: 1px solid rgba(255,255,255,0.20); border-bottom: 0;
+               border-top-left-radius: 8px; border-top-right-radius: 8px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }}
+QPushButton#dgNewTab:hover, QToolButton#dgNewTab:hover {{ background: rgba(255,255,255,0.05); }}
+QPushButton#dgNewTabBottom {{ padding: 0; background: transparent; min-width: 34px; max-width: 34px;
+               min-height: 30px; max-height: 30px; border: 1px solid rgba(255,255,255,0.20); border-top: 0;
+               border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; border-top-left-radius: 0; border-top-right-radius: 0; }}
+QPushButton#dgNewTabBottom:hover {{ background: rgba(255,255,255,0.05); }}
 QTreeView, QTreeWidget, QListView, QListWidget, QTableView, QTableWidget {{
                background: {SOLID}; color: {TEXT}; alternate-background-color: #1A1438; border: 1px solid rgba(255,255,255,0.10);
                border-radius: 8px; gridline-color: rgba(255,255,255,0.08); outline: 0; }}
@@ -436,6 +447,104 @@ def tool_button(icon, tip, text=""):
     else:
         b.setFixedHeight(32)
     return b
+
+
+def new_tab_button(callback=None, tip="New tab", bottom=False):
+    """the + right after the last tab: a small tab of its own (the same in every Digonto program);
+    bottom=True for tabs that hang below their page (Sheets)"""
+    b = QPushButton()
+    b.setObjectName("dgNewTabBottom" if bottom else "dgNewTab")
+    b.setIcon(stroke_icon("M12 4.5v15M4.5 12h15", 20, "#B8A8CF", 2.0))
+    b.setIconSize(QSize(20, 20))
+    b.setToolTip(tip)
+    b.setAccessibleName(tip)
+    b.setCursor(Qt.PointingHandCursor)
+    b.setFocusPolicy(Qt.NoFocus)
+    if callback is not None:
+        b.clicked.connect(callback)
+    return b
+
+
+class CornerClose(QAbstractButton):
+    """the x of a tab, in the tab's top-right corner: the same distance from the top and from the right edge"""
+
+    SIZE = 17                     # the x itself
+    GAP = 6                       # from the tab's top edge and right edge (to the drawn x)
+
+    def __init__(self, callback=None, tip="Close tab"):
+        super().__init__()
+        self.setFixedSize(26, 30)
+        self.setToolTip(tip)
+        self.setAccessibleName(tip)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setFocusPolicy(Qt.NoFocus)
+        self.setAttribute(Qt.WA_Hover, True)
+        if callback is not None:
+            self.clicked.connect(callback)
+
+    def _box(self):
+        """where the x goes, in this button's coordinates"""
+        from PySide6.QtWidgets import QTabBar
+        bar = self.parentWidget()
+        x0 = self.width() - self.SIZE - 2
+        y0 = 2
+        if isinstance(bar, QTabBar):
+            for i in range(bar.count()):
+                if bar.tabButton(i, QTabBar.RightSide) is self:
+                    r = bar.tabRect(i)
+                    top = r.top() + int(bar.property("dg_tab_top") or 8)        # the visible tab starts below its margin
+                    right = r.right() - int(bar.property("dg_tab_right") or 4)
+                    k = self.SIZE * 0.3                       # half the drawn x
+                    gx = right - self.GAP - k - self.SIZE / 2 - 1  # the x itself: GAP from the right edge ...
+                    gy = top + self.GAP + k - self.SIZE / 2 - 1    # ... and the same GAP from the top edge
+                    x0, y0 = gx - self.x(), gy - self.y()
+                    break
+        return QRectF(x0, y0, self.SIZE, self.SIZE)
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        b = self._box()
+        hover = self.underMouse()
+        if hover:
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(ROSE))
+            p.drawEllipse(b)
+        c = QColor("#FFFFFF") if hover else QColor("#B8A8CF")
+        p.setPen(QPen(c, 1.8, Qt.SolidLine, Qt.RoundCap))
+        k = self.SIZE * 0.3
+        cx, cy = b.center().x(), b.center().y()
+        p.drawLine(QPointF(cx - k, cy - k), QPointF(cx + k, cy + k))
+        p.drawLine(QPointF(cx + k, cy - k), QPointF(cx - k, cy + k))
+
+    def hitButton(self, pos):
+        return self._box().adjusted(-3, -3, 3, 3).contains(QPointF(pos))
+
+    def enterEvent(self, e):
+        self.update()
+        super().enterEvent(e)
+
+    def leaveEvent(self, e):
+        self.update()
+        super().leaveEvent(e)
+
+
+class _Snug(QObject):
+    def eventFilter(self, bar, ev):
+        if ev.type() in (QEvent.LayoutRequest, QEvent.Polish, QEvent.Show):
+            w = bar.sizeHint().width()
+            if bar.maximumWidth() != w:
+                bar.setMaximumWidth(w)
+        return False
+
+
+def snug_tabs(bar):
+    """the tab bar is exactly as wide as its tabs, so the + sits right after the last one"""
+    f = _Snug(bar)
+    bar.installEventFilter(f)
+    bar._dg_snug = f
+    bar.setMaximumWidth(bar.sizeHint().width())
+    return bar
 
 
 def gear_button(tip="Settings"):
@@ -612,8 +721,11 @@ class Frame(QObject):
         self._body = v
         if old is not None:
             v.addWidget(old, 1)
+        was = getattr(win, "_dg_framing", False)
+        win._dg_framing = True
         win.setCentralWidget(box)
-        # setCentralWidget later (some programs do) must keep the title bar: catch it
+        win._dg_framing = was
+        # setCentralWidget later (some programs do) keeps the title bar: see patch_ui / set_central
         self._box = box
 
     def set_body(self, w):
@@ -844,18 +956,60 @@ def _map_value(prop, value):
         return value
 
     def sub(m):
-        return table.get(m.group(0).upper(), m.group(0))
+        key = m.group(0).upper()
+        if key in table:
+            return table[key]
+        return _guess(key, table) or m.group(0)
     return _HEX.sub(sub, value)
+
+
+def _rgb(hexs):
+    h = hexs.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    try:
+        return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    except ValueError:
+        return None
+
+
+def _guess(key, table):
+    """a light colour not in the lists: greyish light backgrounds/lines -> dark, greyish dark text -> light.
+    Strong colours (the sunset, warnings) stay as they are."""
+    if not key.startswith("#"):
+        return None
+    c = _rgb(key)
+    if c is None:
+        return None
+    mx, mn = max(c), min(c)
+    sat = (mx - mn) / mx if mx else 0
+    lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    if table is _BG_MAP:
+        if lum > 0.92 and sat < 0.12:
+            return SOLID
+        if lum > 0.78 and sat < 0.25:
+            return "#241A4A"
+    elif table is _LINE_MAP:
+        if lum > 0.7 and sat < 0.3:
+            return "rgba(255,255,255,0.12)"
+    elif table is _FG_MAP:
+        if lum < 0.18 and sat < 0.6:
+            return TEXT
+        if lum < 0.55 and sat < 0.35:
+            return MUTED
+    return None
 
 
 def dark_css(css):
     """translate the colours of an old light Digonto style sheet to the dark look"""
-    if not css or getattr(css, "_dg_dark", False):
+    if not css or "/*dg-keep*/" in css:          # a document page (white paper) keeps its colours
         return css
 
     def decl(m):
         return f"{m.group(1)}:{_map_value(m.group(1), m.group(2))}"
-    return _DECL.sub(decl, css)
+    out = _DECL.sub(decl, css)
+    # the main window itself shows the glass (painted by the frame)
+    return _re.sub(r"((?:QMainWindow|QMenuBar)\s*\{[^}]*?background(?:-color)?\s*:\s*)[^;}]+", r"\1transparent", out)
 
 
 def dark_html(html):
@@ -949,14 +1103,52 @@ def patch_ui(ns):
         cl.addWidget(header)
         sc = ns["scrolled"](body) if "scrolled" in ns else body
         cl.addWidget(sc, 1)
-        window.setCentralWidget(central)
-        name = info.get("title") or window.windowTitle() or _QA.applicationDisplayName()
-        fr = Frame(window, name, info.get("icon"))
-        if info.get("right") is not None:
-            fr.titlebar.extra.addWidget(info["right"])
-        window._dg_frame = fr
+        window.setCentralWidget(central)            # frames the window (see set_central below)
+        fr = getattr(window, "_dg_frame", None)
+        if fr is None:
+            name = info.get("title") or window.windowTitle() or _QA.applicationDisplayName()
+            window._dg_framing = True
+            fr = Frame(window, name, info.get("icon"))
+            window._dg_framing = False
+            if info.get("right") is not None:
+                fr.titlebar.extra.addWidget(info["right"])
+            window._dg_frame = fr
         return fr
     ns["wrap_with_header"] = wrap_with_header
+
+    # programs that put the header into their own layout: the window gets our frame when the header arrives in it
+    from PySide6.QtWidgets import QMainWindow as _MW
+    if not getattr(_MW, "_dg_patched", False):
+        orig_central = _MW.setCentralWidget
+
+        def set_central(self, w):
+            fr0 = getattr(self, "_dg_frame", None)
+            if fr0 is not None and not getattr(self, "_dg_framing", False) and w is not None \
+                    and getattr(fr0, "_box", None) is not None and w is not fr0._box:
+                fr0.set_body(w)                      # a new page under our title bar (the title bar stays)
+                return
+            orig_central(self, w)
+            if getattr(self, "_dg_framing", False) or fr0 is not None or w is None:
+                return
+            if not self.isWindow():
+                return
+            hdr = None
+            for c in [w] + w.findChildren(_W):
+                if getattr(c, "_dg", None) is not None and isinstance(c._dg, dict) and "title" in c._dg:
+                    hdr = c
+                    break
+            if hdr is None:
+                return
+            self._dg_framing = True
+            try:
+                fr = Frame(self, hdr._dg.get("title") or self.windowTitle(), hdr._dg.get("icon"))
+                if hdr._dg.get("right") is not None:
+                    fr.titlebar.extra.addWidget(hdr._dg["right"])
+                self._dg_frame = fr
+            finally:
+                self._dg_framing = False
+        _MW.setCentralWidget = set_central
+        _MW._dg_patched = True
 
     # line icons: dark ink -> light (on the dark look)
     old_icon = ns.get("line_icon")
@@ -974,7 +1166,7 @@ def patch_ui(ns):
         if k in ns:
             ns[k] = TEXT
     ns["SOFT"] = MUTED
-    ns["LINE"] = "rgba(255,255,255,0.10)"
+    ns["LINE"] = "#3B2F6B"
     ns["SHELL_QSS"] = f"""
 QFrame#dgRail {{ background: transparent; border-right: 1px solid rgba(255,255,255,0.10); }}
 QFrame#dgRail QToolButton {{ border: 1px solid transparent; border-radius: 10px; padding: 6px; background: transparent; }}

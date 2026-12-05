@@ -34,15 +34,12 @@ QMainWindow{{background:transparent;}}
 QWidget#chrome{{background:transparent;}}
 QWidget#chrome[private="true"]{{background:rgba(0,0,0,0.22);}}
 QTabBar{{background:transparent;}}
-QTabBar::tab{{background:transparent; color:{SUB}; padding:6px 10px; margin:8px 4px 0 0; min-width:60px; max-width:220px;
+QTabBar::tab{{background:transparent; color:{SUB}; padding:1px 2px 1px 10px; margin:8px 4px 0 0; min-width:60px; max-width:220px;
              border:1px solid rgba(255,255,255,0.20); border-bottom:0; border-top-left-radius:8px; border-top-right-radius:8px;}}
 QTabBar::tab:hover{{background:rgba(255,255,255,0.05);}}
 QTabBar::tab:selected{{background:rgba(255,255,255,0.09); color:{INK}; border-color:rgba(255,255,255,0.26);}}
 QWidget#toolbar{{background:rgba(255,255,255,0.09); border-bottom:1px solid rgba(255,255,255,0.08);}}
 QWidget#toolbar[private="true"]{{background:rgba(255,255,255,0.06);}}
-QToolButton#newtab{{border:1px solid rgba(255,255,255,0.20); border-bottom:0; border-top-left-radius:8px; border-top-right-radius:8px;
-             min-width:34px; max-width:34px; min-height:31px; max-height:31px; padding:0; background:transparent;}}
-QToolButton#newtab:hover{{background:rgba(255,255,255,0.05);}}
 QToolButton#nav{{border:1px solid transparent; border-radius:8px; padding:5px;}}
 QToolButton#nav:hover{{background:rgba(255,255,255,0.10);}}
 QToolButton#nav:disabled{{opacity:.4;}}
@@ -1097,9 +1094,8 @@ class Main(QMainWindow):
         self.tabs.customContextMenuRequested.connect(self.tab_menu)
         self.tabs.installEventFilter(self)
         ch.addWidget(self.tabs, 0)
-        plus = nav_button("plus", "New tab (Ctrl+T)", lambda: self.add_tab(urls.NEWTAB), "#A897C0")
-        plus.setObjectName("newtab")                 # a tab of its own, like in Digonto SSH
-        plus.setIconSize(QSize(14, 14))
+        plus = ui._dg_frame.new_tab_button(lambda: self.add_tab(urls.NEWTAB), "New tab (Ctrl+T)")   # like Digonto SSH
+        ui._dg_frame.snug_tabs(self.tabs)
         ch.addWidget(plus, 0, Qt.AlignBottom)
         ch.addStretch(1)
         col.addWidget(self.chrome)
@@ -1232,12 +1228,7 @@ class Main(QMainWindow):
         return page
 
     def close_button(self, page):
-        b = QToolButton()
-        b.setIcon(nav_icon("close", "#EDE6F4" if self.private else SUB, 16))
-        b.setIconSize(QSize(16, 16))
-        b.setFixedSize(20, 20)
-        b.setToolTip("Close tab (Ctrl+W)")
-        b.setStyleSheet("QToolButton{border:0; border-radius:10px;} QToolButton:hover{background:rgba(127,90,170,.22);}")
+        b = ui._dg_frame.CornerClose(None, "Close tab (Ctrl+W)")       # top-right corner of the tab
         b.clicked.connect(lambda: self.close_tab(self.index_of(page)))
         return b
 
