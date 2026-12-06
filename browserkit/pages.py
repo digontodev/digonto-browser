@@ -51,21 +51,22 @@ body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Ar
 h1{font-weight:700;font-size:28px;margin:18px 0 4px;letter-spacing:.2px}
 h1 span{background:linear-gradient(90deg,var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--sub);font-size:14px;margin-bottom:26px}
-form{width:100%;display:flex;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px 6px 6px 20px;
+form{width:min(640px,100%);display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:12px 20px;
      box-shadow:0 4px 18px rgba(27,16,64,.06)}
 form:focus-within{border-color:var(--amber);box-shadow:0 4px 22px rgba(255,179,71,.18)}
 input{flex:1;border:0;outline:0;font-size:17px;background:transparent;color:var(--ink)}
-button{border:0;border-radius:22px;padding:10px 22px;font-size:15px;font-weight:600;color:#2A1241;cursor:pointer;
-       background:linear-gradient(90deg,var(--pink),var(--amber))}
+button{display:none}
+form svg{flex:none;margin-right:12px;opacity:.8}
 .engine{color:var(--sub);font-size:12px;margin-top:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;width:100%;margin-top:40px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:16px;text-decoration:none;color:var(--ink);
-      background:var(--card);border:1px solid var(--line);transition:transform .12s,box-shadow .12s}
-.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(27,16,64,.10)}
-.tile img{width:32px;height:32px;border-radius:8px}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 34px;width:100%;margin-top:30px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;width:80px;text-decoration:none;color:var(--sub)}
+.tile .ic{width:58px;height:58px;border-radius:14px;background:#241C4A;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+          transition:transform .12s,border-color .12s}
+.tile:hover .ic{transform:translateY(-2px);border-color:var(--amber)}
+.tile img{width:26px;height:26px;border-radius:6px}
 .tile .t{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.letter{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;
-        background:linear-gradient(135deg,#5A2A86,var(--pink))}
+.letter{font-weight:700;font-size:16px;color:var(--amber)}
+.note{color:#9C8FB5;font-size:12.5px;margin-top:30px;text-align:center}
 h2{font-size:13px;font-weight:600;color:var(--sub);align-self:flex-start;margin:34px 0 -26px 4px;text-transform:uppercase;letter-spacing:.8px}
 @media (prefers-color-scheme: dark){
  :root{--ink:#EDE6F4;--sub:#A99FB8;--line:#3A2E52;--bg:#17112A}
@@ -86,7 +87,7 @@ def newtab_html(settings, history, private=False):
         fav = f"https://{h}/favicon.ico" if url.startswith(("http:", "https:")) else ""
         img = (f'<img src="{html.escape(fav)}" onerror="this.outerHTML=\'<div class=letter>{letter}</div>\'">' if fav
                else f'<div class="letter">{letter}</div>')
-        return (f'<a class="tile" href="{html.escape(url)}" title="{html.escape(url)}">{img}'
+        return (f'<a class="tile" href="{html.escape(url)}" title="{html.escape(url)}"><span class="ic">{img}</span>'
                 f'<span class="t">{html.escape(title or h)}</span></a>')
 
     quick = "".join(tile(l["url"], l.get("title", "")) for l in links)
@@ -100,10 +101,10 @@ def newtab_html(settings, history, private=False):
 <img class="logo" src="{_logo_uri()}" alt="">
 <h1>Digonto <span>Browser</span></h1>
 <div class="sub">{html.escape(sub)}</div>
-<form id="f"><input id="q" autofocus autocomplete="off" placeholder="Search with {html.escape(name)}"><button>Search</button></form>
-<div class="engine">Change the search engine in Settings</div>
+<form id="f"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B6DA" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" autofocus autocomplete="off" placeholder="Search with {html.escape(name)}"><button>Search</button></form>
 <div class="grid">{quick}</div>
 {'<h2>Often visited</h2><div class="grid">' + often + '</div>' if often else ''}
+<div class="note">{"Nothing is kept from this window." if private else "No account, no tracking: history and bookmarks stay on this computer."} Search engine: {html.escape(name)} (change it in Settings).</div>
 </div>
 <script>
 const T = {json.dumps(tmpl)};

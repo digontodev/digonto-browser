@@ -38,9 +38,9 @@ QTabBar::tab{{background:transparent; color:{SUB}; padding:1px 2px 1px 10px; mar
              border:1px solid rgba(255,255,255,0.20); border-bottom:0; border-top-left-radius:8px; border-top-right-radius:8px;}}
 QTabBar::tab:hover{{background:rgba(255,255,255,0.05);}}
 QTabBar::tab:selected{{background:rgba(255,255,255,0.09); color:{INK}; border-color:rgba(255,255,255,0.26);}}
-QWidget#toolbar{{background:rgba(255,255,255,0.09); border-bottom:1px solid rgba(255,255,255,0.08);}}
+QWidget#toolbar{{background:transparent; border-bottom:1px solid rgba(255,255,255,0.10);}}
 QWidget#toolbar[private="true"]{{background:rgba(255,255,255,0.06);}}
-QToolButton#nav{{border:1px solid transparent; border-radius:8px; padding:5px;}}
+QToolButton#nav{{border:1px solid rgba(255,255,255,0.18); border-radius:8px; padding:5px; min-width:22px; min-height:22px;}}
 QToolButton#nav:hover{{background:rgba(255,255,255,0.10);}}
 QToolButton#nav:disabled{{opacity:.4;}}
 QLineEdit#url{{background:{FIELD}; border:1px solid {LINE}; border-radius:17px; padding:6px 14px; font-size:14px; color:{INK};
@@ -1057,7 +1057,7 @@ class Main(QMainWindow):
             if b is not None:
                 b.setIcon(nav_icon(kind, INK, 22))
                 b.setIconSize(QSize(22, 22))
-        outer.addWidget(self.rail, 0)
+        self.rail.hide()                 # prototype: no side bar - its commands are in the gear menu (and their shortcuts)
         self.panels = QStackedWidget()
         self.panel_of = {}
         self.panels.hide()
@@ -1112,10 +1112,16 @@ class Main(QMainWindow):
         self.b_fwd = nav_button("forward", "Forward (Alt+Right)", lambda: self.view() and self.view().forward(), c)
         self.b_reload = nav_button("reload", "Reload (Ctrl+R)", self.reload_or_stop, c)
         self.b_home = nav_button("home", "New tab page", lambda: self.navigate(urls.NEWTAB), c)
-        for b in (self.b_back, self.b_fwd, self.b_reload, self.b_home):
+        for b in (self.b_back, self.b_fwd, self.b_reload):
             th.addWidget(b)
+        self.b_home.hide()               # (the new tab page: Ctrl+T or the gear menu)
+        th.addSpacing(4)
         self.url = UrlBar(self)
+        self.url.setMaximumWidth(720)
+        self.url.setStyleSheet("/*dg-keep*/QLineEdit#url{background:rgba(10,6,28,0.55); border:1px solid rgba(255,255,255,0.16); border-radius:17px;"
+                               " padding:6px 14px; font-size:14px; color:#F3EAF7; min-height:22px;} QLineEdit#url:focus{border:1px solid #FFB347;}")
         th.addWidget(self.url, 1)
+        th.addStretch(0)
         self.b_zoom = QPushButton("100 %")
         self.b_zoom.setToolTip("Reset zoom (Ctrl+0)")
         self.b_zoom.clicked.connect(lambda: self.set_zoom(1.0))
@@ -1133,8 +1139,13 @@ class Main(QMainWindow):
         self.ext_box.setSpacing(2)
         th.addLayout(self.ext_box)
         self.b_ext = nav_button("puzzle", "Extensions", lambda: self.open_page("extensions"), c)
-        th.addWidget(self.b_ext)
+        self.b_ext.hide()                # (gear menu > Extensions)
+        th.addStretch(1)
+        self.b_dl = nav_button("download", "Downloads (Ctrl+J)", lambda: self.toggle_panel("downloads"), c)
+        th.addWidget(self.b_dl)
         self.b_menu = nav_button("menu", "Menu", None, c)
+        if getattr(ui, "_dg_frame", None) is not None:
+            self.b_menu.setIcon(ui._dg_frame.gear_icon(18) if hasattr(ui._dg_frame, "gear_icon") else self.b_menu.icon())
         self.b_menu.setPopupMode(QToolButton.InstantPopup)
         self.b_menu.setMenu(self.build_menu())
         self.b_menu.setStyleSheet("QToolButton::menu-indicator{image:none;}")
