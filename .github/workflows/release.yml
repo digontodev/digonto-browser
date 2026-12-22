@@ -26,6 +26,10 @@ jobs:
         include:
           - os: ubuntu-24.04      # the Qt libraries need Ubuntu 24.04 / Debian 13 or newer
           - os: ubuntu-24.04-arm  # ARM Linux (Digonto OS on Apple silicon in UTM, ARM PCs, Raspberry Pi 5)
+          - os: windows-latest
+          - os: windows-11-arm    # Windows on ARM (Snapdragon laptops, Windows 11 in Parallels / UTM on Apple silicon)
+          - os: macos-15-intel    # Intel Macs
+          - os: macos-15          # Apple chip Macs (M1 and newer): native, no Rosetta (Rosetta goes away from macOS 28)
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
