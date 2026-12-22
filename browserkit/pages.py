@@ -25,7 +25,26 @@ def register_scheme():
     QWebEngineUrlScheme.registerScheme(s)
 
 
+def theme_page(text):
+    """the browser's own pages in the Digonto OS theme colours (unchanged on Dusk and on other systems)"""
+    try:
+        import digonto_frame as F
+        return F.theme_css(text)
+    except Exception:                                      # noqa: BLE001
+        return text
+
+
 def _logo_uri():
+    try:                                                   # Digonto OS theme: the logo in the theme colours
+        import digonto_frame as F
+        ic = F.themed_icon(os.path.join(os.path.dirname(HERE), "assets", "digonto-browser.svg"))
+        if ic is not None:
+            buf = QBuffer()
+            buf.open(QIODevice.WriteOnly)
+            ic.pixmap(128, 128).save(buf, "PNG")
+            return "data:image/png;base64," + base64.b64encode(bytes(buf.data())).decode()
+    except Exception:                                      # noqa: BLE001
+        pass
     p = os.path.join(os.path.dirname(HERE), "assets", "digonto-browser-128.png")
     try:
         with open(p, "rb") as f:
@@ -344,6 +363,8 @@ class Handler(QWebEngineUrlSchemeHandler):
         self.actions = actions or {}            # name -> fn(params) -> dict  (pick a folder, clear data, settings changed)
 
     def _reply(self, job, body, mime=b"text/html"):
+        if mime == b"text/html":
+            body = theme_page(body.decode("utf-8")).encode("utf-8")
         buf = QBuffer(job)
         buf.setData(QByteArray(body))
         buf.open(QIODevice.ReadOnly)
