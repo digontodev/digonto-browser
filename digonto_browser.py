@@ -917,7 +917,7 @@ class UrlBar(QLineEdit):
         if not t:
             return
         rows = []
-        engine_name = urls.ENGINES.get(SETTINGS["engine"], urls.ENGINES["duckduckgo"])[0]
+        engine_name = urls.ENGINES[urls.engine(SETTINGS["engine"])][0]
         rows.append((f"🔍  {t}  —  search with {engine_name}", t))
         seen = set()
         low = t.lower()

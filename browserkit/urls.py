@@ -2,9 +2,13 @@
 import ipaddress
 import os
 import re
+import socket
+import time
 from urllib.parse import quote_plus
 
 ENGINES = {
+    # private search that runs on this PC (DigontoOS: package digonto-search, Settings -> Privacy switches it)
+    "digonto": ("Digonto Search (this PC)", "http://127.0.0.1:8888/search?q={}"),
     "duckduckgo": ("DuckDuckGo", "https://duckduckgo.com/?q={}"),
     "startpage": ("Startpage", "https://www.startpage.com/do/search?q={}"),
     "brave": ("Brave Search", "https://search.brave.com/search?q={}"),
@@ -22,8 +26,45 @@ _FILE_ENDS = {"txt", "pdf", "jpg", "jpeg", "png", "gif", "webp", "exe", "doc", "
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.I)
 
 
-def search_url(text, engine="duckduckgo"):
-    tmpl = ENGINES.get(engine, ENGINES["duckduckgo"])[1]
+LOCAL = ("127.0.0.1", 8888)
+_local_seen = [0.0, False]                 # when we last looked, and the answer
+
+
+def local_search_on():
+    """Digonto Search answers on this PC (asked at most every 10 s; a closed port answers at once)"""
+    now = time.monotonic()
+    if now - _local_seen[0] < 10:
+        return _local_seen[1]
+    try:
+        with socket.create_connection(LOCAL, timeout=0.15):
+            ok = True
+    except OSError:
+        ok = False
+    _local_seen[:] = [now, ok]
+    return ok
+
+
+def local_search_installed():
+    return os.path.exists("/opt/digonto-search/bin/digonto-search-front") or os.path.exists(
+        "/usr/bin/digonto-search-switch")
+
+
+def default_engine():
+    """new users: Digonto Search where it is installed (DigontoOS), else DuckDuckGo"""
+    return "digonto" if local_search_installed() else "duckduckgo"
+
+
+def engine(key):
+    """the engine really used: Digonto Search falls back to DuckDuckGo while it is switched off"""
+    if key == "auto":
+        key = default_engine()
+    if key == "digonto" and not local_search_on():
+        return "duckduckgo"
+    return key if key in ENGINES else "duckduckgo"
+
+
+def search_url(text, engine_key="duckduckgo"):
+    tmpl = ENGINES[engine(engine_key)][1]
     return tmpl.format(quote_plus(text))
 
 

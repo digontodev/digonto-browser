@@ -8,7 +8,7 @@ from urllib.parse import parse_qsl, urlsplit
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice
 from PySide6.QtWebEngineCore import QWebEngineUrlRequestJob, QWebEngineUrlScheme, QWebEngineUrlSchemeHandler
 
-from .urls import ENGINES
+from .urls import ENGINES, default_engine, engine, local_search_installed, local_search_on
 from . import __version__
 
 SCHEME = b"digonto"
@@ -95,7 +95,7 @@ h2{font-size:13px;font-weight:600;color:var(--sub);align-self:flex-start;margin:
 
 
 def newtab_html(settings, history, private=False):
-    name, tmpl = ENGINES.get(settings["engine"], ENGINES["duckduckgo"])
+    name, tmpl = ENGINES[engine(settings["engine"])]
     links = list(settings["quick_links"] or [])
     seen = {l["url"] for l in links}
     top = [] if private else [(u, t) for u, t in history.top(12) if u not in seen][:8]
@@ -186,7 +186,16 @@ def settings_html(settings, default_dir=""):
         return (f'<div class="row"><div><div class="t">{title}</div><div class="d">{desc}</div></div>'
                 f'<label class="switch"><input type="checkbox" data-k="{key}"{on}><span></span></label></div>')
 
-    engines = opts([(k, v[0]) for k, v in ENGINES.items()], settings["engine"])
+    shown = [(k, v[0]) for k, v in ENGINES.items() if k != "digonto" or local_search_installed()]
+    engines = opts(shown, default_engine() if settings["engine"] == "auto" else settings["engine"])
+    if settings["engine"] in ("auto", "digonto") and local_search_installed() and not local_search_on():
+        engine_note = ('<div class="d" style="margin-top:6px">Digonto Search is switched off on this PC (Settings → '
+                       'Privacy), so DuckDuckGo is used until it is on again.</div>')
+    elif local_search_installed():
+        engine_note = ('<div class="d" style="margin-top:6px">Digonto Search runs on this PC: the search sites see '
+                       'neither you nor what you click.</div>')
+    else:
+        engine_note = ""
     startup = opts([("restore", "Open the tabs from last time"), ("newtab", "Open a new tab")], settings["startup"])
     zooms = opts([(z, f"{round(z * 100)} %") for z in (0.75, 0.9, 1.0, 1.1, 1.25, 1.5)], settings["default_zoom"])
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>Settings</title><style>{SETTINGS_CSS}</style></head>
@@ -197,7 +206,7 @@ def settings_html(settings, default_dir=""):
 
 <h2 id="search">Search</h2><section>
 <div class="row"><div><div class="t">Search engine</div><div class="d">Used in the address bar and on the new tab page</div></div>
-<select data-k="engine">{engines}</select></div></section>
+<select data-k="engine">{engines}</select></div>{engine_note}</section>
 
 <h2 id="start">On start</h2><section>
 <div class="row"><div><div class="t">When Digonto Browser opens</div></div><select data-k="startup">{startup}</select></div></section>

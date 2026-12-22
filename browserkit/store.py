@@ -44,7 +44,7 @@ def _write(path, data):
 
 # ------------------------------------------------------------------------------------------------- settings --
 DEFAULTS = {
-    "engine": "duckduckgo",
+    "engine": "auto",                # auto = Digonto Search on this PC where installed, else DuckDuckGo
     "startup": "restore",            # restore | newtab
     "ask_download": False,
     "download_dir": "",
