@@ -94,6 +94,11 @@ def guarded(args):
 
 def main():
     args = sys.argv[1:]
+    if args and args[0] in ("--setup", "--uninstall") and sys.platform == "win32":
+        # the Windows setup window (horizon, "Double-click to install") and Settings > Apps > Uninstall
+        sys.path.insert(0, BASE)
+        import setup_window
+        return (setup_window.run if args[0] == "--setup" else setup_window.uninstall)(BASE, default_app())
     slug = args[1] if args[:1] == ["--app"] and len(args) >= 2 else default_app()
     if (slug == "digonto-browser" and sys.platform.startswith("linux") and getattr(sys, "frozen", False)
             and not os.environ.get("DIGONTO_GUARDED") and "--version" not in args):
