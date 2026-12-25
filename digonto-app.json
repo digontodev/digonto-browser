@@ -1,7 +1,7 @@
 {
   "slug": "digonto-browser",
   "name": "Digonto Browser",
-  "version": "0.4.18",
+  "version": "0.4.19",
   "comment": "Web browser on Chromium with tabs, bookmarks, private windows and Chrome extensions and a built-in ad blocker",
   "entry": "digonto_browser.py",
   "files": [
@@ -11,7 +11,9 @@
     "browserkit",
     "assets",
     "requirements.txt",
-    "README.txt"
+    "README.txt",
+    "digonto_i18n.py",
+    "i18n"
   ],
   "requirements": "requirements.txt",
   "check": "import PySide6.QtWidgets, PySide6.QtWebEngineWidgets, PySide6.QtWebEngineCore",

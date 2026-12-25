@@ -1,4 +1,10 @@
 """Digonto Browser - a web browser on Chromium (Qt WebEngine), in the Digonto look. PySide6 only."""
+try:
+    from digonto_i18n import tr as _t
+except ImportError:  # pragma: no cover
+    def _t(s):
+        return s
+
 import json
 import os
 import sys
@@ -516,7 +522,7 @@ def on_download(req):
     name = req.downloadFileName() or req.suggestedFileName() or "download"
     if SETTINGS["ask_download"]:
         win = QApplication.activeWindow()
-        path, _ = QFileDialog.getSaveFileName(win, "Save download", os.path.join(folder, name))
+        path, _ = QFileDialog.getSaveFileName(win, _t("Save download"), os.path.join(folder, name))
         if not path:
             req.cancel()
             return
@@ -674,7 +680,7 @@ class BookmarksPanel(Panel):
         super().__init__("Bookmarks")
         self.win = win
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search bookmarks")
+        self.search.setPlaceholderText(_t("Search bookmarks"))
         self.search.textChanged.connect(self.fill)
         self.v.addWidget(self.search)
         self.list = QListWidget()
@@ -708,15 +714,15 @@ class BookmarksPanel(Panel):
             return
         url = it.data(Qt.UserRole)
         m = QMenu(self)
-        m.addAction("Open in new tab", lambda: self.win.add_tab(url))
-        m.addAction("Rename …", lambda: self.rename(url))
-        m.addAction("Delete", lambda: BOOKMARKS.remove(url))
+        m.addAction(_t("Open in new tab"), lambda: self.win.add_tab(url))
+        m.addAction(_t("Rename …"), lambda: self.rename(url))
+        m.addAction(_t("Delete"), lambda: BOOKMARKS.remove(url))
         m.exec(self.list.mapToGlobal(pos))
 
     def rename(self, url):
         from PySide6.QtWidgets import QInputDialog
         b = BOOKMARKS.find(url)
-        t, ok = QInputDialog.getText(self, "Rename bookmark", "Name:", text=b["title"] if b else "")
+        t, ok = QInputDialog.getText(self, _t("Rename bookmark"), "Name:", text=b["title"] if b else "")
         if ok and t.strip():
             BOOKMARKS.rename(url, t.strip())
 
@@ -726,7 +732,7 @@ class HistoryPanel(Panel):
         super().__init__("History")
         self.win = win
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search history")
+        self.search.setPlaceholderText(_t("Search history"))
         self.search.textChanged.connect(lambda: self.timer.start())
         self.v.addWidget(self.search)
         self.timer = QTimer(self, singleShot=True, interval=200, timeout=self.fill)
@@ -735,7 +741,7 @@ class HistoryPanel(Panel):
         self.list.setContextMenuPolicy(Qt.CustomContextMenu)
         self.list.customContextMenuRequested.connect(self.menu)
         self.v.addWidget(self.list, 1)
-        clear = QPushButton("Clear browsing data …")
+        clear = QPushButton(_t("Clear browsing data …"))
         clear.clicked.connect(win.clear_data)
         self.v.addWidget(clear)
 
@@ -764,8 +770,8 @@ class HistoryPanel(Panel):
             return
         url = it.data(Qt.UserRole)
         m = QMenu(self)
-        m.addAction("Open in new tab", lambda: self.win.add_tab(url))
-        m.addAction("Remove from history", lambda: (HISTORY.delete(url), self.fill()))
+        m.addAction(_t("Open in new tab"), lambda: self.win.add_tab(url))
+        m.addAction(_t("Remove from history"), lambda: (HISTORY.delete(url), self.fill()))
         m.exec(self.list.mapToGlobal(pos))
 
 
@@ -789,9 +795,9 @@ class DownloadRow(QWidget):
         self.info = QLabel()
         self.info.setStyleSheet(f"color:{SUB}; font-size:11px;")
         h.addWidget(self.info, 1)
-        self.btn_open = QPushButton("Open")
-        self.btn_folder = QPushButton("Show in folder")
-        self.btn_cancel = QPushButton("Cancel")
+        self.btn_open = QPushButton(_t("Open"))
+        self.btn_folder = QPushButton(_t("Show in folder"))
+        self.btn_cancel = QPushButton(_t("Cancel"))
         for b in (self.btn_open, self.btn_folder, self.btn_cancel):
             b.setStyleSheet("padding:2px 8px; font-size:11px;")
             h.addWidget(b)
@@ -825,9 +831,9 @@ class DownloadRow(QWidget):
             self.bar.setValue(1)
             self.info.setText(f"Done · {human_size(got)}")
         elif st == S.DownloadCancelled:
-            self.info.setText("Cancelled")
+            self.info.setText(_t("Cancelled"))
         elif st == S.DownloadInterrupted:
-            self.info.setText("Failed: " + self.req.interruptReasonString())
+            self.info.setText(_t("Failed: ") + self.req.interruptReasonString())
         else:
             self.info.setText(f"{human_size(got)}" + (f" of {human_size(total)}" if total > 0 else ""))
         self.btn_open.setVisible(done)
@@ -844,10 +850,10 @@ class DownloadsPanel(Panel):
         self.list.setSelectionMode(QListWidget.NoSelection)
         self.v.addWidget(self.list, 1)
         h = QHBoxLayout()
-        f = QPushButton("Open downloads folder")
+        f = QPushButton(_t("Open downloads folder"))
         f.clicked.connect(lambda: ui.open_external(default_download_dir()))
         h.addWidget(f)
-        c = QPushButton("Clear list")
+        c = QPushButton(_t("Clear list"))
         c.clicked.connect(self.clear)
         h.addWidget(c)
         self.v.addLayout(h)
@@ -892,12 +898,12 @@ class UrlBar(QLineEdit):
         super().__init__()
         self.win = win
         self.setObjectName("url")
-        self.setPlaceholderText("Search or type a web address")
+        self.setPlaceholderText(_t("Search or type a web address"))
         self.setClearButtonEnabled(False)
         self.lock = self.addAction(nav_icon("lock", SUB), QLineEdit.LeadingPosition)
         self.lock.setVisible(False)
         self.star = self.addAction(nav_icon("star", SUB), QLineEdit.TrailingPosition)
-        self.star.setToolTip("Bookmark this page (Ctrl+D)")
+        self.star.setToolTip(_t("Bookmark this page (Ctrl+D)"))
         self.star.triggered.connect(win.toggle_bookmark)
         self.model = QStandardItemModel(self)
         self.comp = QCompleter(self.model, self)
@@ -943,11 +949,11 @@ class UrlBar(QLineEdit):
         secure = url.startswith(("https:", "digonto:"))
         self.lock.setVisible(url.startswith(("https:", "http:")))
         self.lock.setIcon(nav_icon("lock" if secure else "warn", SUB if secure else "#C2410C"))
-        self.lock.setToolTip("Secure connection (HTTPS)" if secure else "Not secure: this page does not use HTTPS")
+        self.lock.setToolTip(_t("Secure connection (HTTPS)") if secure else "Not secure: this page does not use HTTPS")
 
     def set_starred(self, on):
         self.star.setIcon(nav_icon("star_on" if on else "star", SUB))
-        self.star.setToolTip("Remove bookmark" if on else "Bookmark this page (Ctrl+D)")
+        self.star.setToolTip(_t("Remove bookmark") if on else "Bookmark this page (Ctrl+D)")
 
     def focusInEvent(self, e):
         super().focusInEvent(e)
@@ -973,7 +979,7 @@ class FindBar(QWidget):
         h = QHBoxLayout(self)
         h.setContentsMargins(10, 5, 10, 5)
         self.edit = QLineEdit()
-        self.edit.setPlaceholderText("Find in page")
+        self.edit.setPlaceholderText(_t("Find in page"))
         self.edit.setFixedWidth(280)
         self.edit.textChanged.connect(lambda: self.find())
         self.edit.returnPressed.connect(lambda: self.find())
@@ -982,15 +988,15 @@ class FindBar(QWidget):
         self.count.setStyleSheet(f"color:{SUB};")
         h.addWidget(self.count)
         prev = QPushButton("↑")
-        prev.setToolTip("Previous (Shift+Enter)")
+        prev.setToolTip(_t("Previous (Shift+Enter)"))
         prev.clicked.connect(lambda: self.find(back=True))
         nxt = QPushButton("↓")
-        nxt.setToolTip("Next (Enter)")
+        nxt.setToolTip(_t("Next (Enter)"))
         nxt.clicked.connect(lambda: self.find())
         h.addWidget(prev)
         h.addWidget(nxt)
         h.addStretch(1)
-        close = QPushButton("Close")
+        close = QPushButton(_t("Close"))
         close.clicked.connect(self.close_bar)
         h.addWidget(close)
         self.hide()
@@ -1074,7 +1080,7 @@ class Main(QMainWindow):
         ch.setContentsMargins(8, 0, 8, 0)
         ch.setSpacing(0)                             # the + right after the last tab
         if private:
-            tag = QLabel("  Private  ")
+            tag = QLabel(_t("  Private  "))
             tag.setStyleSheet(f"color:white; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {PINK},stop:1 {AMBER});"
                               "border-radius:9px; font-weight:700; font-size:11px; padding:2px 4px;")
             ch.addWidget(tag)
@@ -1123,7 +1129,7 @@ class Main(QMainWindow):
         th.addWidget(self.url, 1)
         th.addStretch(0)
         self.b_zoom = QPushButton("100 %")
-        self.b_zoom.setToolTip("Reset zoom (Ctrl+0)")
+        self.b_zoom.setToolTip(_t("Reset zoom (Ctrl+0)"))
         self.b_zoom.clicked.connect(lambda: self.set_zoom(1.0))
         self.b_zoom.hide()
         th.addWidget(self.b_zoom)
@@ -1303,15 +1309,15 @@ class Main(QMainWindow):
             return
         p = self.page_at(i)
         m = QMenu(self)
-        m.addAction("New tab", lambda: self.add_tab(urls.NEWTAB))
-        m.addAction("Reload", p.view.reload)
-        m.addAction("Duplicate", lambda: self.add_tab(p.view.url().toString(), after_current=True))
+        m.addAction(_t("New tab"), lambda: self.add_tab(urls.NEWTAB))
+        m.addAction(_t("Reload"), p.view.reload)
+        m.addAction(_t("Duplicate"), lambda: self.add_tab(p.view.url().toString(), after_current=True))
         muted = p.view.page().isAudioMuted()
-        m.addAction("Unmute tab" if muted else "Mute tab", lambda: p.view.page().setAudioMuted(not muted))
+        m.addAction(_t("Unmute tab") if muted else "Mute tab", lambda: p.view.page().setAudioMuted(not muted))
         m.addSeparator()
-        m.addAction("Close tab", lambda: self.close_tab(self.index_of(p)))
-        m.addAction("Close other tabs", lambda: self.close_others(p))
-        m.addAction("Reopen closed tab", self.reopen_tab).setEnabled(bool(self.closed_tabs))
+        m.addAction(_t("Close tab"), lambda: self.close_tab(self.index_of(p)))
+        m.addAction(_t("Close other tabs"), lambda: self.close_others(p))
+        m.addAction(_t("Reopen closed tab"), self.reopen_tab).setEnabled(bool(self.closed_tabs))
         m.exec(self.tabs.mapToGlobal(pos))
 
     def close_others(self, keep):
@@ -1363,7 +1369,7 @@ class Main(QMainWindow):
         page.loading = loading
         if page is self.current():
             self.b_reload.setIcon(nav_icon("stop" if loading else "reload", "#EDE6F4" if self.private else INK))
-            self.b_reload.setToolTip("Stop (Esc)" if loading else "Reload (Ctrl+R)")
+            self.b_reload.setToolTip(_t("Stop (Esc)") if loading else "Reload (Ctrl+R)")
 
     def load_finished(self, page, ok):
         self.load_state(page, False)
@@ -1429,8 +1435,8 @@ class Main(QMainWindow):
 
     def bm_menu(self, url, w, pos):
         m = QMenu(self)
-        m.addAction("Open in new tab", lambda: self.add_tab(url))
-        m.addAction("Delete", lambda: BOOKMARKS.remove(url))
+        m.addAction(_t("Open in new tab"), lambda: self.add_tab(url))
+        m.addAction(_t("Delete"), lambda: BOOKMARKS.remove(url))
         m.exec(w.mapToGlobal(pos))
 
     # ---- panels
@@ -1565,7 +1571,7 @@ class Main(QMainWindow):
         if not v:
             return
         name = "".join(c for c in (v.title() or "page") if c not in '\\/:*?"<>|')[:80] or "page"
-        path, _ = QFileDialog.getSaveFileName(self, "Save page as PDF", os.path.join(default_download_dir(), name + ".pdf"),
+        path, _ = QFileDialog.getSaveFileName(self, _t("Save page as PDF"), os.path.join(default_download_dir(), name + ".pdf"),
                                               "PDF (*.pdf)")
         if path:
             v.page().printToPdf(path)
@@ -1573,34 +1579,34 @@ class Main(QMainWindow):
     # ---- menu, settings, data
     def build_menu(self):
         m = QMenu(self)
-        m.addAction("New tab\tCtrl+T", lambda: self.add_tab(urls.NEWTAB))
-        m.addAction("New window\tCtrl+N", self.new_window)
-        m.addAction("New private window\tCtrl+Shift+N", lambda: self.new_window(private=True))
+        m.addAction(_t("New tab\tCtrl+T"), lambda: self.add_tab(urls.NEWTAB))
+        m.addAction(_t("New window\tCtrl+N"), self.new_window)
+        m.addAction(_t("New private window\tCtrl+Shift+N"), lambda: self.new_window(private=True))
         m.addSeparator()
-        m.addAction("Bookmarks\tCtrl+Shift+O", lambda: self.toggle_panel("bookmarks"))
-        m.addAction("History\tCtrl+H", lambda: self.toggle_panel("history"))
-        m.addAction("Downloads\tCtrl+J", lambda: self.toggle_panel("downloads"))
+        m.addAction(_t("Bookmarks\tCtrl+Shift+O"), lambda: self.toggle_panel("bookmarks"))
+        m.addAction(_t("History\tCtrl+H"), lambda: self.toggle_panel("history"))
+        m.addAction(_t("Downloads\tCtrl+J"), lambda: self.toggle_panel("downloads"))
         m.addSeparator()
-        zm = m.addMenu("Zoom")
-        zm.addAction("Zoom in\tCtrl++", lambda: self.zoom_step(1))
-        zm.addAction("Zoom out\tCtrl+-", lambda: self.zoom_step(-1))
-        zm.addAction("Actual size\tCtrl+0", lambda: self.set_zoom(1.0))
-        m.addAction("Find in page …\tCtrl+F", lambda: self.find.open_bar())
-        m.addAction("Print …\tCtrl+P", self.print_page)
-        m.addAction("Save page as PDF …", self.save_pdf)
-        m.addAction("Full screen\tF11", self.toggle_fullscreen)
-        more = m.addMenu("More tools")
-        more.addAction("View page source\tCtrl+U", self.view_source)
-        more.addAction("Developer tools\tF12", self.dev_tools)
-        more.addAction("Clear browsing data …", self.clear_data)
+        zm = m.addMenu(_t("Zoom"))
+        zm.addAction(_t("Zoom in\tCtrl++"), lambda: self.zoom_step(1))
+        zm.addAction(_t("Zoom out\tCtrl+-"), lambda: self.zoom_step(-1))
+        zm.addAction(_t("Actual size\tCtrl+0"), lambda: self.set_zoom(1.0))
+        m.addAction(_t("Find in page …\tCtrl+F"), lambda: self.find.open_bar())
+        m.addAction(_t("Print …\tCtrl+P"), self.print_page)
+        m.addAction(_t("Save page as PDF …"), self.save_pdf)
+        m.addAction(_t("Full screen\tF11"), self.toggle_fullscreen)
+        more = m.addMenu(_t("More tools"))
+        more.addAction(_t("View page source\tCtrl+U"), self.view_source)
+        more.addAction(_t("Developer tools\tF12"), self.dev_tools)
+        more.addAction(_t("Clear browsing data …"), self.clear_data)
         m.addSeparator()
-        m.addAction("Extensions", lambda: self.open_page("extensions"))
-        m.addAction("Settings", self.open_settings)
+        m.addAction(_t("Extensions"), lambda: self.open_page("extensions"))
+        m.addAction(_t("Settings"), self.open_settings)
         if sys.platform.startswith("linux"):
-            g = m.addAction("Use the graphics card")
+            g = m.addAction(_t("Use the graphics card"))
             g.setCheckable(True)
             g.setChecked(not gpu_safe())
-            g.setToolTip("Off: pages are drawn without the graphics card (slower, but works with every driver)")
+            g.setToolTip(_t("Off: pages are drawn without the graphics card (slower, but works with every driver)"))
             g.toggled.connect(self.toggle_gpu)
         m.addAction(f"About {APP_NAME}", self.about)
         return m
@@ -1665,10 +1671,10 @@ class Main(QMainWindow):
                 m.addAction(f"Turn blocking on for {site}", lambda: self.pause_site(host, False))
             else:
                 m.addAction(f"Turn blocking off for {site}", lambda: self.pause_site(host, True))
-        m.addAction("Turn the ad blocker off everywhere" if BLOCKER.enabled else "Turn the ad blocker on",
+        m.addAction(_t("Turn the ad blocker off everywhere") if BLOCKER.enabled else "Turn the ad blocker on",
                     lambda: (BLOCKER.set_enabled(not BLOCKER.enabled), adblock_changed(), self.view() and self.view().reload()))
         m.addSeparator()
-        m.addAction("Extensions …", lambda: self.open_page("extensions"))
+        m.addAction(_t("Extensions …"), lambda: self.open_page("extensions"))
         m.exec(self.b_shield.mapToGlobal(QPoint(0, self.b_shield.height())))
 
     def pause_site(self, host, paused):
@@ -1787,12 +1793,12 @@ class Main(QMainWindow):
         W = QWebEnginePage.WebAction
         R = QAction.MenuRole
 
-        app_menu = mb.addMenu("Digonto Browser")              # its items move into the app menu on macOS
+        app_menu = mb.addMenu(_t("Digonto Browser"))              # its items move into the app menu on macOS
         act(app_menu, f"About {APP_NAME}", self.about, role=R.AboutRole)
         act(app_menu, "Settings …", self.open_settings, "Ctrl+,", role=R.PreferencesRole)
         act(app_menu, f"Quit {APP_NAME}", QApplication.instance().closeAllWindows, "Ctrl+Q", role=R.QuitRole)
 
-        m = mb.addMenu("File")
+        m = mb.addMenu(_t("File"))
         act(m, "New Tab", lambda: self.add_tab(urls.NEWTAB), "Ctrl+T")
         act(m, "New Window", self.new_window, "Ctrl+N")
         act(m, "New Private Window", lambda: self.new_window(private=True), "Ctrl+Shift+N")
@@ -1806,7 +1812,7 @@ class Main(QMainWindow):
         m.addSeparator()
         act(m, "Print …", self.print_page, "Ctrl+P")
 
-        m = mb.addMenu("Edit")
+        m = mb.addMenu(_t("Edit"))
         act(m, "Undo", lambda: edit(W.Undo, "undo"), "Ctrl+Z")
         act(m, "Redo", lambda: edit(W.Redo, "redo"), "Ctrl+Shift+Z")
         m.addSeparator()
@@ -1820,7 +1826,7 @@ class Main(QMainWindow):
         act(m, "Find Next", lambda: self.find.find(), "Ctrl+G")
         act(m, "Find Previous", lambda: self.find.find(back=True), "Ctrl+Shift+G")
 
-        m = mb.addMenu("View")
+        m = mb.addMenu(_t("View"))
         self.a_bbar = act(m, "Always Show Bookmarks Bar", self.toggle_bbar, "Ctrl+Shift+B", checkable=True)
         self.a_bbar.setChecked(bool(SETTINGS["show_bookmarks_bar"]))
         m.addSeparator()
@@ -1833,23 +1839,23 @@ class Main(QMainWindow):
         act(m, "Zoom In", lambda: self.zoom_step(1), ["Ctrl++", "Ctrl+="])
         act(m, "Zoom Out", lambda: self.zoom_step(-1), "Ctrl+-")
         m.addSeparator()
-        dev = m.addMenu("Developer")
+        dev = m.addMenu(_t("Developer"))
         act(dev, "View Source", self.view_source, "Ctrl+Alt+U")
         act(dev, "Developer Tools", self.dev_tools, "Ctrl+Alt+I")
 
-        self.m_hist = mb.addMenu("History")
+        self.m_hist = mb.addMenu(_t("History"))
         self.m_hist.aboutToShow.connect(self.fill_history_menu)
         self.fill_history_menu()
 
-        self.m_bm = mb.addMenu("Bookmarks")
+        self.m_bm = mb.addMenu(_t("Bookmarks"))
         self.m_bm.aboutToShow.connect(self.fill_bookmarks_menu)
         self.fill_bookmarks_menu()
 
-        self.m_win = mb.addMenu("Window")
+        self.m_win = mb.addMenu(_t("Window"))
         self.m_win.aboutToShow.connect(self.fill_window_menu)
         self.fill_window_menu()
 
-        m = mb.addMenu("Help")
+        m = mb.addMenu(_t("Help"))
         act(m, f"{APP_NAME} Help", lambda: self.add_tab("https://github.com/digontodev/digonto-browser#readme"))
 
     def _mac_keys(self, *keys):
@@ -1868,22 +1874,22 @@ class Main(QMainWindow):
             self._mac_keys(key)
         m.addSeparator()
         if not self.private:
-            head = m.addAction("Recently Visited")
+            head = m.addAction(_t("Recently Visited"))
             head.setEnabled(False)
             for url, title, _ in HISTORY.recent(15):
                 t = title or url
                 m.addAction(t if len(t) <= 60 else t[:58] + "…", lambda u=url: self.open_url(u))
             m.addSeparator()
-        a = m.addAction("Show Full History", lambda: self.toggle_panel("history"))
+        a = m.addAction(_t("Show Full History"), lambda: self.toggle_panel("history"))
         a.setShortcut(QKeySequence("Ctrl+Y"))
         self._mac_keys("Ctrl+Y")
 
     def fill_bookmarks_menu(self):
         m = self.m_bm
         m.clear()
-        a = m.addAction("Bookmark This Tab …", self.toggle_bookmark)
+        a = m.addAction(_t("Bookmark This Tab …"), self.toggle_bookmark)
         a.setShortcut(QKeySequence("Ctrl+D"))
-        a = m.addAction("Show All Bookmarks", lambda: self.toggle_panel("bookmarks"))
+        a = m.addAction(_t("Show All Bookmarks"), lambda: self.toggle_panel("bookmarks"))
         a.setShortcut(QKeySequence("Ctrl+Alt+B"))
         self._mac_keys("Ctrl+D", "Ctrl+Alt+B")
         m.addSeparator()
@@ -1894,13 +1900,13 @@ class Main(QMainWindow):
     def fill_window_menu(self):
         m = self.m_win
         m.clear()
-        a = m.addAction("Minimize", self.showMinimized)
+        a = m.addAction(_t("Minimize"), self.showMinimized)
         a.setShortcut(QKeySequence("Ctrl+M"))
-        m.addAction("Zoom", lambda: self.showNormal() if self.isMaximized() else self.showMaximized())
+        m.addAction(_t("Zoom"), lambda: self.showNormal() if self.isMaximized() else self.showMaximized())
         m.addSeparator()
-        a = m.addAction("Downloads", lambda: self.toggle_panel("downloads"))
+        a = m.addAction(_t("Downloads"), lambda: self.toggle_panel("downloads"))
         a.setShortcut(QKeySequence("Ctrl+Shift+J"))
-        m.addAction("Extensions", lambda: self.open_page("extensions"))
+        m.addAction(_t("Extensions"), lambda: self.open_page("extensions"))
         self._mac_keys("Ctrl+M", "Ctrl+Shift+J")
         m.addSeparator()
         for i in range(self.tabs.count()):
@@ -1916,7 +1922,7 @@ class Main(QMainWindow):
             self.a_bbar.setChecked(bool(SETTINGS["show_bookmarks_bar"]))
 
     def open_file(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Open file", os.path.expanduser("~"),
+        path, _ = QFileDialog.getOpenFileName(self, _t("Open file"), os.path.expanduser("~"),
                                               "Web pages and files (*.html *.htm *.pdf *.svg *.txt *.png *.jpg *.jpeg *.gif *.webp);;All files (*)")
         if path:
             self.open_url(QUrl.fromLocalFile(path).toString())
